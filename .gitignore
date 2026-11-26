@@ -33,5 +33,8 @@ keystore.properties
 # Logs
 *.log
 
+# Reference app teardown material (third-party content and personal phone data, never commit)
+reference/
+
 # Claude Code local settings
 .claude/settings.local.json
