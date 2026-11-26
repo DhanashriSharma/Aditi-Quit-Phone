@@ -5,7 +5,7 @@
 | Date | 26 Nov 2026 |
 | Reference app | minimalist phone® Screen Time (Android, `com.qqlabs.minimalistlauncher`) |
 | Goal | Match every function and the UX flow of the reference app, ship it 100% free, and add features that fix its weak spots |
-| Status | Desk research complete. Hands-on teardown of the reference app still pending (see section 10) |
+| Status | Desk research and hands-on teardown complete. Screen-by-screen detail is in [TEARDOWN.md](TEARDOWN.md) |
 
 ---
 
@@ -21,7 +21,7 @@
 | Category | Productivity, rated Everyone |
 | Last updated | 13 Oct 2026 |
 | Platforms | Android (launcher + blocker). iOS version is a blocker only, because iOS does not allow custom launchers |
-| Business model | Freemium. Monthly, annual and one-time (lifetime) plans, all with a free trial. US iOS lifetime is $59.99. Older India Android pricing was ₹95/month, ₹290/year, ₹800 lifetime |
+| Business model | Freemium. Monthly, annual and one-time (lifetime) plans, all with a 7-day free trial. India Android, Nov 2026 (seen in app): ₹130/month, ₹920/year, ₹1,800 lifetime. US iOS lifetime is $59.99 |
 | Data safety (Play) | Collects personal info, app activity and 2 other data types, and may share them with third parties |
 | Positioning | "Dumb phone launcher", app blocker, screen time control, digital detox, ADHD-friendly setup |
 
@@ -57,7 +57,7 @@ The developer does not publish an exact free vs paid split. This is pieced toget
 | 10 | Block app folder | Block all apps in a folder at once | Same as #9 | Same as #9 |
 | 11 | Exit and block | Leave an app and block it for a set time, for example 5 min | Same as #9 | Same as #9 |
 | 12 | Blocking schedules | Daily routines for work, study, sleep; usable as a pomodoro timer; "stricter" mode | `AlarmManager` + #9 | Exact alarm permission on Android 12+ if exact timing is needed |
-| 13 | In-app time reminder | On opening a distracting app, asks how long you want to use it (1 to 15 min), then reminds you | Accessibility + overlay | `SYSTEM_ALERT_WINDOW` |
+| 13 | In-app time reminder | On opening a distracting app, asks how long you want to use it (5, 10, 15 min or custom), then shows a time-over card (extend with delay, leave, or block) | Accessibility + overlay | `SYSTEM_ALERT_WINDOW` |
 | 14 | Floating progress bar | Shows the remaining session time while inside the app | Overlay window | `SYSTEM_ALERT_WINDOW` |
 | 15 | Mindful delay | Optional pause screen before an app opens | Interstitial activity | None |
 | 16 | Block short videos | Blocks Shorts, Reels, Facebook and Snapchat short videos | Accessibility reads the view tree of those apps | Fragile: breaks when those apps update their UI. Needs ongoing maintenance |
@@ -175,8 +175,8 @@ Functions and layout patterns are not protected, but the name is a registered tr
 
 | # | Step | Owner |
 |---|---|---|
-| 1 | Hands-on teardown: install the reference app on a test phone, screen-record every flow, screenshot every settings page and paywall | Team |
-| 2 | Turn the teardown into a screen-by-screen spec (`docs/SCREENS.md`) | Claude |
+| 1 | Hands-on teardown of every flow, settings page and paywall | Done (26 Nov 2026) |
+| 2 | Screen-by-screen spec: [TEARDOWN.md](TEARDOWN.md) | Done; open items listed in its section 13 |
 | 3 | Confirm app name, icon direction and P1 feature list | Dhanashri |
 | 4 | Project scaffold (Kotlin + Compose), CI build check | Claude |
 | 5 | Build order: launcher core (1 to 8, 22), then blocker (9 to 17, 20, 21), then notification filter and grayscale (18, 19), then P1 extras | Team + Claude |

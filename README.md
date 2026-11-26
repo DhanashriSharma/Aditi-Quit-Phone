@@ -7,8 +7,7 @@ A free, privacy-first minimalist launcher and app blocker for Android. It turns 
 | Phase | State |
 |---|---|
 | Product R&D | Done, see [docs/RESEARCH.md](docs/RESEARCH.md) |
-| Hands-on teardown of reference app | Pending |
-| Screen-by-screen spec | Pending |
+| Hands-on teardown and screen-by-screen spec | Done, see [docs/TEARDOWN.md](docs/TEARDOWN.md) |
 | Android project scaffold | Pending |
 
 ## Principles
