@@ -18,9 +18,19 @@ A free, privacy-first minimalist launcher and app blocker for Android. It turns 
 | Private by design | Works fully offline, collects no data, no third-party SDKs |
 | Calm UI | Text-only, black (OLED) home screen, minimal stimulation |
 
-## Planned stack
+## Stack
 
-Kotlin, Jetpack Compose, Room, DataStore, Hilt, WorkManager. minSdk 26, targetSdk 36.
+.NET MAUI (.NET 11) Android app with SQLite on the phone; ASP.NET Core (.NET 10 LTS) config API with MySQL on the server. minSdk 26, targetSdk 36. Details in [docs/TECHNOLOGY.md](docs/TECHNOLOGY.md).
+
+## Documents
+
+| Document | Purpose |
+|---|---|
+| [docs/RESEARCH.md](docs/RESEARCH.md) | Market research, feature plan, Play policy risks |
+| [docs/TEARDOWN.md](docs/TEARDOWN.md) | Reference app behavior, screen by screen |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | System design and key decisions |
+| [docs/TECHNOLOGY.md](docs/TECHNOLOGY.md) | Stack, versions, libraries, tooling |
+| [docs/BUILD-PLAN.md](docs/BUILD-PLAN.md) | Phases, dates, testing, store readiness, risks |
 
 ## Branching
 

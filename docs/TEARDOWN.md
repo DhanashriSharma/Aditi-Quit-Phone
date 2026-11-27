@@ -16,16 +16,16 @@ Companion docs: [RESEARCH.md](RESEARCH.md) (market research, feature plan, Play 
 
 | Area | Their implementation | Our plan |
 |---|---|---|
-| UI toolkit | Mix: classic Views (home and app list in a ViewPager, RecyclerView lists) plus Jetpack Compose for newer screens (color theme, screen time, overlay cards) | 100% Jetpack Compose |
+| UI toolkit | Mix: classic Views (home and app list in a ViewPager, RecyclerView lists) plus Jetpack Compose for newer screens (color theme, screen time, overlay cards) | .NET MAUI pages; overlays as native Android views (see ARCHITECTURE.md) |
 | Entry points | `MainActivity` (HOME launcher) and `MainActivityNoHome` (usable without being the launcher) | Same two entry points |
 | Blocking, reminders, short-video block, double-tap lock | One AccessibilityService | Same |
 | Notification filter | NotificationListenerService | Same |
 | Overlays (time prompt, progress bar, time-over card) | Display over other apps | Same |
 | Device admin | Declared receiver (likely legacy lock method) | Not needed (use accessibility lock action) |
 | Analytics and tracking | Firebase Analytics, Crashlytics, Remote Config, Mixpanel, Advertising ID, Install Referrer | None |
-| Backend | Retrofit + OkHttp to own server (email accounts) | None in v1 |
+| Backend | Retrofit + OkHttp to own server (email accounts) | Config API (ASP.NET Core + MySQL), no personal data in v1 |
 | Billing | Google Play Billing, paywall, trials | None, everything free |
-| Reusable open-source libraries seen | Vico (charts), slide-to-act (slide to confirm), Compose color picker, Flexbox (chip wrapping) | Evaluate; check each license before use |
+| Reusable open-source libraries seen | Vico (charts), slide-to-act (slide to confirm), Compose color picker, Flexbox (chip wrapping) | Kotlin libraries, not usable from MAUI; we use .NET equivalents (TECHNOLOGY.md) |
 
 Permissions they request: query all packages, usage stats, overlay, notification post, foreground service (special use), ignore battery optimizations, write secure settings (monochrome, granted via PC), write settings, set wallpaper, expand status bar, request delete packages, set alarm, vibrate, wake lock, internet, billing, ad ID, ad attribution, install referrer.
 
