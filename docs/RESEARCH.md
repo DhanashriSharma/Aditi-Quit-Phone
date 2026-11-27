@@ -45,20 +45,20 @@ The developer does not publish an exact free vs paid split. This is pieced toget
 
 | # | Feature | Behaviour in original | How we build it (Android) | Permission / policy |
 |---|---|---|---|---|
-| 1 | Icon-free home screen | Black screen, clock, date, battery, text list of favorite apps, phone and camera shortcuts | Activity with `HOME` intent category, Jetpack Compose UI | Must be set as default launcher (`RoleManager.ROLE_HOME`) |
+| 1 | Icon-free home screen | Black screen, clock, date, battery, text list of favorite apps, phone and camera shortcuts | Activity with `HOME` intent category, .NET MAUI UI | Must be set as default launcher (`RoleManager.ROLE_HOME`) |
 | 2 | App list (drawer) | Alphabetical text-only list with search | `LauncherApps` API | `QUERY_ALL_PACKAGES` (launchers are an approved use, but Play Console declaration is required) |
-| 3 | Rename apps | Custom display name per app | Local DB (Room) | None |
+| 3 | Rename apps | Custom display name per app | Local DB (SQLite) | None |
 | 4 | Hide apps | Hidden from list, opened from a separate hidden-apps menu | Local DB | None |
 | 5 | Folders | Group apps into text folders | Local DB | None |
 | 6 | App shortcuts | Deep shortcuts, for example from Chrome or Maps | `LauncherApps.getShortcuts()` | Works only while we are the default launcher |
 | 7 | Work profile support | Shows work profile apps | `LauncherApps` per `UserHandle` | None |
-| 8 | Themes and fonts | Custom themes, fonts, background colors | Compose theming, bundled fonts + system default | None |
+| 8 | Themes and fonts | Custom themes, fonts, background colors | MAUI theming, bundled fonts + system default | None |
 | 9 | App blocker | Block an app for 1h, 2h, up to 30 days | `AccessibilityService` detects the foreground app and shows our block screen | Accessibility (Play declaration, see section 8) |
 | 10 | Block app folder | Block all apps in a folder at once | Same as #9 | Same as #9 |
 | 11 | Exit and block | Leave an app and block it for a set time, for example 5 min | Same as #9 | Same as #9 |
-| 12 | Blocking schedules | Daily routines for work, study, sleep; usable as a pomodoro timer; "stricter" mode | `AlarmManager` + #9 | Exact alarm permission on Android 12+ if exact timing is needed |
-| 13 | In-app time reminder | On opening a distracting app, asks how long you want to use it (5, 10, 15 min or custom), then shows a time-over card (extend with delay, leave, or block) | Accessibility + overlay | `SYSTEM_ALERT_WINDOW` |
-| 14 | Floating progress bar | Shows the remaining session time while inside the app | Overlay window | `SYSTEM_ALERT_WINDOW` |
+| 12 | Blocking schedules | Daily routines for work, study, sleep; usable as a pomodoro timer; "stricter" mode | Rules checked when an app opens + #9 | None (no exact alarms needed) |
+| 13 | In-app time reminder | On opening a distracting app, asks how long you want to use it (5, 10, 15 min or custom), then shows a time-over card (extend with delay, leave, or block) | Accessibility + accessibility overlay window | None beyond #9 |
+| 14 | Floating progress bar | Shows the remaining session time while inside the app | Accessibility overlay window | None beyond #9 |
 | 15 | Mindful delay | Optional pause screen before an app opens | Interstitial activity | None |
 | 16 | Block short videos | Blocks Shorts, Reels, Facebook and Snapchat short videos | Accessibility reads the view tree of those apps | Fragile: breaks when those apps update their UI. Needs ongoing maintenance |
 | 17 | Website blocker ("Precision mode") | Blocks websites of blocked apps in the browser | Accessibility reads the browser URL bar | Same as #9 |
@@ -66,7 +66,7 @@ The developer does not publish an exact free vs paid split. This is pieced toget
 | 19 | Grayscale / monochrome | Whole phone, or only selected apps | `Settings.Secure` color correction values | `WRITE_SECURE_SETTINGS`, granted once via ADB from a PC (the original also requires PC/Mac activation) |
 | 20 | Double-tap to lock | Double-tap home screen to lock the phone | `AccessibilityService.performGlobalAction(GLOBAL_ACTION_LOCK_SCREEN)` | Android 9+ |
 | 21 | Usage tracking | Time per app used for reminders and limits | `UsageStatsManager` | Usage access (special access screen) |
-| 22 | Onboarding | Interactive tutorial, permission steps, set as default launcher | Compose screens | All of the above, requested one at a time with a clear reason |
+| 22 | Onboarding | Interactive tutorial, permission steps, set as default launcher | MAUI pages | All of the above, requested one at a time with a clear reason |
 | 23 | Contact support | Link in settings | Email intent | None |
 
 ---
@@ -132,17 +132,9 @@ Pixel-level layout, spacing, font sizes and every settings toggle can only be ca
 
 ---
 
-## 7. Recommended tech stack
+## 7. Tech stack
 
-| Layer | Choice | Reason |
-|---|---|---|
-| Language / UI | Kotlin + Jetpack Compose | Launcher, accessibility, notification listener and overlays are all native Android APIs. Flutter or React Native would only add a bridge layer with no benefit, and iOS cannot run a launcher anyway |
-| Min / target SDK | minSdk 26 (Android 8), targetSdk 36 | Covers almost all active devices; target the latest level Play requires (verify in Play Console before release) |
-| Storage | Room (apps, folders, rules) + DataStore (preferences) | Fully offline |
-| DI | Hilt | Standard, testable |
-| Background | AlarmManager + WorkManager | Schedules and digests |
-| Analytics / crash | None in v1 | Keeps the "No data collected" promise |
-| Backend | None in v1 | Only needed for P2 accountability partner |
+Updated 27 Nov 2026: the team chose **.NET MAUI** for the app and **MySQL** for the database. The original Kotlin proposal is replaced by [TECHNOLOGY.md](TECHNOLOGY.md) and [ARCHITECTURE.md](ARCHITECTURE.md). Principles kept: minSdk 26, targetSdk 36, fully offline on the phone, no analytics SDKs, and no personal data on the server in v1.
 
 ---
 
@@ -152,7 +144,7 @@ Pixel-level layout, spacing, font sizes and every settings toggle can only be ca
 |---|---|---|
 | Accessibility API use (blocker, short videos, websites, double-tap lock) | Most common rejection reason for blocker apps | Play Console Accessibility declaration, prominent in-app disclosure before the permission screen, explicit user consent, and a demo video for review |
 | `QUERY_ALL_PACKAGES` | Rejected without a valid reason | Declare "launcher" as the core purpose |
-| Overlay permission (`SYSTEM_ALERT_WINDOW`) | Users see it as a privacy risk | Explain clearly in onboarding; use it only for the progress bar and reminders |
+| Overlay permission (`SYSTEM_ALERT_WINDOW`) | Users see it as a privacy risk | Avoided by default: overlays use accessibility overlay windows; only the fallback detection mode asks for it |
 | Impersonation / copycat policy | Rejection, and repeated violations can suspend the developer account | Own name, icon, screenshots and text (section 9) |
 | Data safety form | Must match real behaviour | With no SDKs and no network, we can honestly declare "No data collected" |
 
@@ -178,7 +170,7 @@ Functions and layout patterns are not protected, but the name is a registered tr
 | 1 | Hands-on teardown of every flow, settings page and paywall | Done (26 Nov 2026) |
 | 2 | Screen-by-screen spec: [TEARDOWN.md](TEARDOWN.md) | Done; open items listed in its section 13 |
 | 3 | Confirm app name, icon direction and P1 feature list | Dhanashri |
-| 4 | Project scaffold (Kotlin + Compose), CI build check | Claude |
+| 4 | Architecture, technology and build plan: [ARCHITECTURE.md](ARCHITECTURE.md), [TECHNOLOGY.md](TECHNOLOGY.md), [BUILD-PLAN.md](BUILD-PLAN.md) | Done (27 Nov 2026) |
 | 5 | Build order: launcher core (1 to 8, 22), then blocker (9 to 17, 20, 21), then notification filter and grayscale (18, 19), then P1 extras | Team + Claude |
 
 ---
